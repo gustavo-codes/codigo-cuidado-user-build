@@ -268,6 +268,10 @@
         productVersion: "0.1.2",
         showBanner: unityShowBanner,
       };
+      // TESTE iPhone: ?astc usa o pacote de dados com texturas ASTC (formato nativo do celular;
+      // o padrão DXT obriga o iPhone a descompactar tudo ao carregar). Sem ?astc nada muda.
+      if (/[?&]astc\b/.test(location.search)) config.dataUrl = buildUrl + "/gat8paciente.astc.data.br?v=49841665";
+
 
       function notificarIframeProgresso(prog) {
         try {
