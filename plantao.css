@@ -5,6 +5,16 @@
    ================================================================== */
 @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Roboto:wght@400;500;700;900&family=Pixelify+Sans:wght@500;700&display=swap');
 
+/* Números do HUD: a Pixelify Sans deixa o 5 parecido com S (e o 2 com 8). Só os dígitos 0–9 vêm da
+   Fredoka (mesma fonte dos títulos, subconjunto de 1,6 KB em fontes/); as letras continuam pixeladas. */
+@font-face {
+    font-family: 'CC Digitos';
+    src: url('fontes/fredoka-digitos.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+    unicode-range: U+0030-0039;
+}
+
 :root {
     /* ---- Cores ---- */
     --cc-ink: #004357;
@@ -37,7 +47,7 @@
     /* ---- Tipografia ---- */
     --cc-font-title: 'Fredoka', 'Roboto', system-ui, sans-serif;
     --cc-font-body: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
-    --cc-font-hud: 'Pixelify Sans', ui-monospace, 'Courier New', monospace;
+    --cc-font-hud: 'CC Digitos', 'Pixelify Sans', ui-monospace, 'Courier New', monospace;
 
     /* ---- Forma ---- */
     --cc-line: 3px;
