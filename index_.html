@@ -126,12 +126,36 @@
   </head>
   <body>
     <div id="aviso-rotacao">
-        <img src="menu_inicial/images/Logo.png" alt="Código Cuidado" style="max-width: 250px; width: 70%; height: auto; margin-bottom: 30px; filter: drop-shadow(0 8px 15px rgba(0,67,87,0.15));" onerror="this.style.display='none';">
-        <div class="cc-girar" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg></div>
+        <img class="cc-girar__logo" src="menu_inicial/images/Logo.png" alt="Código Cuidado" onerror="this.style.display='none';">
+        <button type="button" class="cc-girar" id="cc-girar-btn" aria-label="Minha tela não gira: ver como destravar a rotação" aria-controls="cc-ajuda-girar" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg>
+        </button>
+        <span class="cc-girar__dica" aria-hidden="true">A tela não gira? Toque no celular acima</span>
         <h2>Por favor, gire o seu aparelho</h2>
         <p>A experiência Código Cuidado foi desenhada para ser jogada com a tela na horizontal.</p>
-        <p> <br> </p>
-        <p style="font-weight: 700; line-height: 1.4;">Dica: depois de girar, instale o jogo como app — toque no botão com a seta para baixo, no canto do painel da tela inicial.</p>
+
+        <!-- Destravar a rotação (abre ao tocar no celular girando) -->
+        <div class="cc-ajuda" id="cc-ajuda-girar" hidden>
+            <h3>Como destravar a rotação</h3>
+            <div class="cc-ajuda__so" data-so="ios"><strong>iPhone:</strong> deslize para baixo a partir do canto superior direito (Central de Controle) e toque no <b>cadeado com a seta em volta</b> para desligar o Bloqueio de Orientação.</div>
+            <div class="cc-ajuda__so" data-so="android"><strong>Android:</strong> deslize de cima para baixo para abrir os atalhos rápidos e ative <b>“Girar automaticamente”</b> (ou “Rotação automática”).</div>
+            <button type="button" class="cc-ajuda__acao" id="cc-tela-cheia-girar" hidden>Ou toque aqui: tela cheia já na horizontal</button>
+        </div>
+
+        <!-- Instalar como app (botão destacado, mesmo ícone do menu) -->
+        <div class="cc-app">
+            <button type="button" class="cc-app__btn" id="cc-app-btn" aria-controls="cc-ajuda-app" aria-expanded="false">
+                <span class="cc-app__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span>
+                <span class="cc-app__txt"><b>Instale o jogo como app</b><small>Abre em tela cheia, sem a barra do navegador. Toque para ver como.</small></span>
+            </button>
+        </div>
+        <div class="cc-ajuda" id="cc-ajuda-app" hidden>
+            <h3>Como instalar o jogo como app</h3>
+            <button type="button" class="cc-ajuda__acao" id="cc-instalar-agora" hidden>Instalar agora</button>
+            <div class="cc-ajuda__so" data-so="ios"><strong>iPhone (Safari):</strong> toque em <b>Compartilhar</b> (quadrado com a seta para cima) e escolha <b>“Adicionar à Tela de Início”</b>.</div>
+            <div class="cc-ajuda__so" data-so="android"><strong>Android (Chrome):</strong> toque nos <b>três pontinhos</b> do navegador e escolha <b>“Instalar app”</b> ou <b>“Adicionar à tela inicial”</b>.</div>
+            <p class="cc-ajuda__rodape">Depois é só abrir pelo ícone do Código Cuidado na tela do celular. O mesmo botão <span class="cc-app__mini" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span> fica no canto da tela inicial do jogo.</p>
+        </div>
     </div>
 
     <div id="tela-carregando">
@@ -184,7 +208,7 @@
           <canvas id="unity-canvas" width="960" height="600" tabindex="-1" style="width: 100%; height: 100%; display: block;"></canvas>
 
           <div id="minijogo-container">
-              <iframe id="iframe-principal" src="menu_inicial/index.html" allow="autoplay"></iframe>
+              <iframe id="iframe-principal" src="menu_inicial/index.html" allow="autoplay; fullscreen" allowfullscreen></iframe>
           </div>
       </div>
 
@@ -537,6 +561,59 @@
               };
           }
       });
+    </script>
+    <script>
+      // ===== Tela vertical: ajuda para destravar a rotação, instalar como app e tela cheia =====
+      (function () {
+        var ua = navigator.userAgent || '';
+        var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        var android = /Android/i.test(ua);
+        var app = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        var raiz = document.getElementById('aviso-rotacao');
+        if (!raiz) return;
+        // mostra primeiro (e destaca) as instruções do sistema do aparelho
+        raiz.querySelectorAll('.cc-ajuda__so').forEach(function (el) {
+          var meu = (el.dataset.so === 'ios' && ios) || (el.dataset.so === 'android' && android);
+          if (meu) { el.classList.add('cc-ajuda__so--meu'); el.parentNode.insertBefore(el, el.parentNode.querySelector('.cc-ajuda__so')); }
+        });
+        function alternar(btn, painel) {
+          btn.addEventListener('click', function () {
+            var abrir = painel.hidden;
+            raiz.querySelectorAll('.cc-ajuda').forEach(function (p) { p.hidden = true; });
+            raiz.querySelectorAll('[aria-expanded]').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
+            painel.hidden = !abrir; btn.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+            if (abrir) painel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          });
+        }
+        alternar(document.getElementById('cc-girar-btn'), document.getElementById('cc-ajuda-girar'));
+        alternar(document.getElementById('cc-app-btn'), document.getElementById('cc-ajuda-app'));
+        // já instalado: não oferece instalar de novo
+        if (app) raiz.querySelector('.cc-app').hidden = true;
+
+        // Android/Chrome: tela cheia + travar na horizontal gira a tela mesmo com a rotação bloqueada
+        var el = document.documentElement;
+        var podeTravar = !ios && (el.requestFullscreen || el.webkitRequestFullscreen) && screen.orientation && screen.orientation.lock;
+        var btnCheia = document.getElementById('cc-tela-cheia-girar');
+        if (podeTravar) {
+          btnCheia.hidden = false;
+          btnCheia.addEventListener('click', function () {
+            var pedir = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+            Promise.resolve(pedir).then(function () { return screen.orientation.lock('landscape'); }).catch(function () {});
+          });
+        }
+
+        // Chrome oferece o próprio pedido de instalação: botão "Instalar agora"
+        var pedidoInstalar = null, btnAgora = document.getElementById('cc-instalar-agora');
+        window.addEventListener('beforeinstallprompt', function (e) {
+          e.preventDefault(); pedidoInstalar = e; window.ccPedidoInstalar = e; btnAgora.hidden = false;
+        });
+        btnAgora.addEventListener('click', function () {
+          if (!pedidoInstalar) return;
+          pedidoInstalar.prompt();
+          pedidoInstalar.userChoice.finally(function () { pedidoInstalar = null; window.ccPedidoInstalar = null; btnAgora.hidden = true; });
+        });
+        window.addEventListener('appinstalled', function () { btnAgora.hidden = true; });
+      })();
     </script>
   </body>
 </html>
