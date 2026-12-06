@@ -25,6 +25,9 @@ self.addEventListener('activate', function (e) {
 self.addEventListener('fetch', function (e) {
     const url = e.request.url;
 
+    // Analytics da Vercel e qualquer coisa que não seja GET (POST não entra no cache): direto pra rede.
+    if (e.request.method !== 'GET' || url.includes('/_vercel/')) return;
+
     // Arquivos do build da Unity: SEMPRE rede, sem passar pelo cache do SW.
     // Motivos: (1) resposta com Content-Encoding: br nao pode ser re-servida
     // pelo cache do SW; (2) .br de build antigo em cache quebra o build novo.
